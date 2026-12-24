@@ -116,7 +116,11 @@
                     <button type="button" class="quem-b" role="radio" aria-checked="false" data-q="aluno">&#x1F9D1;&#x200D;&#x1F393; Sou aluno</button>
                     <button type="button" class="quem-b" role="radio" aria-checked="false" data-q="ee">&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F467; Sou encarregado de educa&#231;&#227;o</button>
                 </div>
-                <p id="ee-escola" style="display:none;margin:0;text-align:left;font-size:15px;line-height:1.45"><b>Escolha a escola do seu filho ou da sua filha.</b> Se tiver mais do que um, escolha a escola de onde recebeu o convite para esta sessão.</p>
+                <div id="publico" role="radiogroup" aria-label="Quem está na sessão?" style="display:none;gap:10px">
+                    <button type="button" class="quem-b" role="radio" aria-checked="true" data-q="turma">&#x1F465; Turma</button>
+                    <button type="button" class="quem-b" role="radio" aria-checked="false" data-q="ee">&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F467; Encarregados de educa&#231;&#227;o</button>
+                </div>
+                <p id="ee-escola" style="display:none;margin:0;text-align:left;font-size:15px;line-height:1.45"><b>Escolha a escola do seu educando.</b> Se tiver mais do que um, escolha a escola de onde recebeu o convite para esta sessão.</p>
                 <select id="inp-agrupamento" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;font-size:16px;color:var(--text);font-family:'Space Grotesk',sans-serif;outline:none;width:100%">
                   <option value="">Seleccionar agrupamento...</option>
                   <option value="EB JOÃO VILLARET">EB JOÃO VILLARET</option>
@@ -673,11 +677,13 @@ function escolheQuem(q){
     quem=q;var ee=q==='ee',t=document.getElementById('inp-turma');
     document.querySelectorAll('.quem-b').forEach(function(b){b.setAttribute('aria-checked',b.dataset.q===q)});
     if(ee)t.value='EE';else if(t.value.trim().toUpperCase()==='EE')t.value='';
-    t.style.display=ee?'none':'';document.getElementById('ee-escola').style.display=ee?'':'none';
+    t.style.display=ee?'none':'';document.getElementById('ee-escola').style.display=ee&&!MODO_COLETIVO?'':'none';
+    if(MODO_COLETIVO){document.getElementById('inp-nalunos').placeholder=ee?'N.\u00ba de encarregados de educa\u00e7\u00e3o':'N.\u00ba de alunos presentes';
+        document.getElementById('aviso-coletivo').textContent='\ud83d\udc65 Modo coletivo \u2014 resultado registado como atividade '+(ee?'do grupo de encarregados de educa\u00e7\u00e3o':'da turma');}
     document.getElementById('inp-erro').style.display='none';
 }
 document.querySelectorAll('.quem-b').forEach(function(b){b.onclick=function(){escolheQuem(b.dataset.q)}});
-if(MODO_COLETIVO){document.getElementById('quem').style.display='none';document.getElementById('intro-id').textContent='Antes de come\u00e7ares, diz-nos a escola e a turma.';}
+if(MODO_COLETIVO){document.getElementById('quem').style.display='none';document.getElementById('publico').style.display='flex';document.getElementById('intro-id').textContent='Antes de come\u00e7ar, indique se est\u00e1 com uma turma ou com encarregados de educa\u00e7\u00e3o.';}
 function confirmarIdentidade(){
     var erro=document.getElementById('inp-erro');
     if(!MODO_COLETIVO&&!quem){erro.textContent='Escolhe primeiro: \u00e9s aluno ou encarregado de educa\u00e7\u00e3o?';erro.style.display='block';return;}
@@ -694,7 +700,7 @@ function confirmarIdentidade(){
             var ano=(t.match(/^\d+/)||[''])[0];
             erro.textContent=t==='EE'?'Se \u00e9s encarregado de educa\u00e7\u00e3o, escolhe essa op\u00e7\u00e3o em cima.'
                 :ano&&!/^(7|8|9|10|11|12)$/.test(ano)?'Este quiz \u00e9 para turmas do 7.\u00ba ao 12.\u00ba ano.'
-                :'Escreve o ano e a letra da turma, por exemplo 8A.'+(MODO_COLETIVO?' Numa sess\u00e3o com pais, escreve EE.':'');
+                :'Escreve o ano e a letra da turma, por exemplo 8A.'+(MODO_COLETIVO?' Se forem encarregados de educa\u00e7\u00e3o, carrega nesse bot\u00e3o, em cima.':'');
             erro.style.display='block';return;
         }
     }
@@ -716,7 +722,7 @@ function resetQuiz(){
     document.getElementById('identificacao').style.display='block';
     document.getElementById('inp-agrupamento').value='';
     document.getElementById('inp-escola').value='';
-    document.getElementById('inp-turma').value='';
+    document.getElementById('inp-turma').value=quem==='ee'?'EE':'';
     if(!MODO_COLETIVO)escolheQuem('');
     var _na=document.getElementById('inp-nalunos'); if(_na) _na.value='';
     alunoEscola='';alunoTurma='';alunoNome='';
