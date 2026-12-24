@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quiz Radar — Descodifica a Pressão</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icone-192.png">
+    <link rel="apple-touch-icon" href="/icone-iphone.png">
+    <meta name="apple-mobile-web-app-title" content="Quiz Radar">
+    <meta name="theme-color" content="#0F1117">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
@@ -123,6 +128,7 @@
                 <div id="inp-erro" style="color:var(--pink);font-size:13px;display:none">Preenche a escola e a turma para continuar.</div>
             </div>
             <button class="btn" onclick="confirmarIdentidade()">&#x1F4E1; Ligar o Radar</button>
+            <p class="levar" hidden style="margin:18px 0 0"><a href="/instalar.html" style="color:var(--cyan);font-weight:600">&#x1F4F1; P&#244;r o quiz no telem&#243;vel</a></p>
         </div>
     </div>
 
@@ -195,6 +201,7 @@
                 <button class="btn" onclick="exportarMeuCSV()" style="background:linear-gradient(135deg,var(--cyan),var(--purple))">&#x2B07; Exportar o meu resultado</button>
                 <button class="btn" onclick="resetQuiz()">&#x1F504; Jogar outra vez</button>
             </div>
+            <p class="levar" hidden style="margin:22px 0 0"><a href="/instalar.html" style="color:var(--cyan);font-weight:600">&#x1F4F1; Leva o radar contigo: p&#245;e o quiz no telem&#243;vel</a></p>
         </div>
     </div>
 </div>
@@ -337,6 +344,12 @@ var SUPA_KEY='sb_publishable_KjsZpTVoyV1J5I2371siYg_sSMjRnaQ';
 var alunoTurma='',alunoEscola='',alunoAgrupamento='',alunoNome='';
 // Modo coletivo: só com o link do portal (…/?modo=coletivo). Os alunos usam o link simples.
 var MODO_COLETIVO=new URLSearchParams(location.search).get('modo')==='coletivo';
+// Fora da sessão: link do e-mail e do cartão (…/?casa=1) ou quiz instalado no telemóvel. Conta como repetição.
+var INSTALADO=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+var EM_CASA=!MODO_COLETIVO&&(INSTALADO||new URLSearchParams(location.search).get('casa')==='1');
+document.addEventListener('DOMContentLoaded',function(){
+    if(!MODO_COLETIVO&&!INSTALADO)document.querySelectorAll('.levar').forEach(function(x){x.hidden=false});
+});
 document.addEventListener('DOMContentLoaded',function(){
     if(MODO_COLETIVO){var av=document.getElementById('aviso-coletivo');if(av)av.style.display='block';var na=document.getElementById('inp-nalunos');if(na)na.style.display='block';}
 });
@@ -351,7 +364,7 @@ async function guardarResultado(nome,turma,pontuacao,total,respostas,escola,agru
     if(MODO_COLETIVO){var na=parseInt((document.getElementById('inp-nalunos')||{}).value,10); if(na>0) corpo.n_alunos=na;}
     // Modo individual: regista se este telemóvel já fez o quiz antes (1 = na sessão, 2+ = repetição)
     var tentativa=null;
-    if(!MODO_COLETIVO){ tentativa=lerTentativas()+1; corpo.tentativa=tentativa; }
+    if(!MODO_COLETIVO){ tentativa=Math.max(EM_CASA?2:1,lerTentativas()+1); corpo.tentativa=tentativa; }
     var headers={'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Prefer':'return=minimal'};
     try{
         var r=await fetch(SUPA_URL+'/rest/v1/quiz_radar',{method:'POST', keepalive:!!keepalive, headers:headers, body:JSON.stringify(corpo)});
