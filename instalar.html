@@ -31,7 +31,8 @@ small{display:block;color:#b9b4c9;font-size:15px;margin-top:22px}</style></head>
 <p>Depois, basta tocar no ícone do radar.</p>
 <a class="b" href="/?casa=1">Fazer o quiz sem instalar</a>
 <small>Se abriste esta página dentro do e-mail ou do WhatsApp e não encontras estas opções, abre-a no Chrome ou no Safari.<br>Projeto ON-RE@L · Saúde Escolar</small>
-</main><script>
+</main><script src="/escolas.js"></script><script>
+if(ONREAL_EQUIPA!=='loures'){document.querySelector('link[rel="manifest"]').href='/api/manifest?e='+ONREAL_EQUIPA;document.querySelectorAll('a[href="/?casa=1"]').forEach(x=>x.href='/?casa=1&e='+ONREAL_EQUIPA)}
 const u=navigator.userAgent,i=/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),a=/Android/.test(u);
 document.getElementById('ios').open=i||!a;document.getElementById('and').open=a||!i;if(i)document.getElementById('and').before(document.getElementById('ios'));
 let pedido=null;const ja=document.getElementById('ja');

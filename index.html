@@ -97,7 +97,10 @@
         .fam-chip.ok{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-dim)}
         .fam-chip.ko{border-color:var(--pink);color:var(--pink);background:var(--pink-dim)}
         @media(max-width:540px){.start-screen,.results-screen{padding:36px 24px}}
-    </style>
+            .quem-b{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 10px;font:600 15px/1.3 'Space Grotesk',sans-serif;color:var(--text);cursor:pointer}
+        .quem-b[aria-checked="true"]{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset;color:var(--cyan)}
+        .quem-b:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -107,8 +110,12 @@
             <span class="radar-icon">&#x1F4E1;</span>
             <div class="tag">ON-RE@L &middot; A Cena do Ch&#225;</div>
             <h1>Descodifica a Press&#227;o</h1>
-            <p style="margin-bottom:28px">Antes de come&#231;ares, diz-nos a escola e a turma.</p>
+            <p id="intro-id" style="margin-bottom:28px">Antes de come&#231;ar, diz-nos quem &#233;s e de que escola.</p>
             <div style="display:flex;flex-direction:column;gap:14px;max-width:340px;margin:0 auto 28px">
+                <div id="quem" role="radiogroup" aria-label="Quem vai fazer o quiz?" style="display:flex;gap:10px">
+                    <button type="button" class="quem-b" role="radio" aria-checked="false" data-q="aluno">&#x1F9D1;&#x200D;&#x1F393; Sou aluno</button>
+                    <button type="button" class="quem-b" role="radio" aria-checked="false" data-q="ee">&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F467; Sou encarregado de educa&#231;&#227;o</button>
+                </div>
                 <select id="inp-agrupamento" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;font-size:16px;color:var(--text);font-family:'Space Grotesk',sans-serif;outline:none;width:100%">
                   <option value="">Seleccionar agrupamento...</option>
                   <option value="EB JOÃO VILLARET">EB JOÃO VILLARET</option>
@@ -121,11 +128,11 @@
                 </select>
                 <input id="inp-escola" type="text" placeholder="Escola" autocomplete="off"
                     style="background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;font-size:16px;color:var(--text);font-family:'Space Grotesk',sans-serif;outline:none;width:100%">
-                <input id="inp-turma" type="text" placeholder="Turma (ex: 6A)" autocomplete="off"
+                <input id="inp-turma" type="text" placeholder="Turma (ex: 8A)" autocomplete="off"
                     style="background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;font-size:16px;color:var(--text);font-family:'Space Grotesk',sans-serif;outline:none;width:100%">
                 <div id="aviso-coletivo" style="display:none;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;font-size:14px;color:var(--text-muted);text-align:center">&#x1F465; Modo coletivo &#8212; resultado registado como atividade da turma</div>
                 <input type="number" id="inp-nalunos" placeholder="N.º de alunos presentes" min="1" max="40" inputmode="numeric" style="display:none;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;font-size:16px;color:var(--text);font-family:'Space Grotesk',sans-serif;outline:none;width:100%">
-                <div id="inp-erro" style="color:var(--pink);font-size:13px;display:none">Preenche a escola e a turma para continuar.</div>
+                <div id="inp-erro" style="color:var(--pink);font-size:13px;display:none">Preenche o agrupamento, a escola e a turma para continuar.</div>
             </div>
             <button class="btn" onclick="confirmarIdentidade()">&#x1F4E1; Ligar o Radar</button>
             <p class="levar" hidden style="margin:18px 0 0"><a href="/instalar.html" style="color:var(--cyan);font-weight:600">&#x1F4F1; P&#244;r o quiz no telem&#243;vel</a></p>
@@ -205,6 +212,7 @@
         </div>
     </div>
 </div>
+<script src="/escolas.js" data-campos="inp-agrupamento:inp-escola"></script>
 <script>
 // correct: array of indices that are correct answers (can be multiple)
 var Q=[
@@ -658,11 +666,38 @@ function showResults(parcial){
     });
 }
 
+// Quiz individual: aluno ou encarregado de educação. O EE fica logo na turma «EE», à parte dos alunos.
+var quem='';
+function escolheQuem(q){
+    quem=q;var ee=q==='ee',t=document.getElementById('inp-turma');
+    document.querySelectorAll('.quem-b').forEach(function(b){b.setAttribute('aria-checked',b.dataset.q===q)});
+    if(ee)t.value='EE';else if(t.value.trim().toUpperCase()==='EE')t.value='';
+    t.style.display=ee?'none':'';
+    document.getElementById('inp-erro').style.display='none';
+}
+document.querySelectorAll('.quem-b').forEach(function(b){b.onclick=function(){escolheQuem(b.dataset.q)}});
+if(MODO_COLETIVO){document.getElementById('quem').style.display='none';document.getElementById('intro-id').textContent='Antes de come\u00e7ares, diz-nos a escola e a turma.';}
 function confirmarIdentidade(){
+    var erro=document.getElementById('inp-erro');
+    if(!MODO_COLETIVO&&!quem){erro.textContent='Escolhe primeiro: \u00e9s aluno ou encarregado de educa\u00e7\u00e3o?';erro.style.display='block';return;}
+    erro.textContent=quem==='ee'?'Escolha o agrupamento e a escola para continuar.':'Preenche o agrupamento, a escola e a turma para continuar.';
     var a=document.getElementById('inp-agrupamento').value.trim();
     var e=document.getElementById('inp-escola').value.trim();
     var t=document.getElementById('inp-turma').value.trim();
-    if(!e||!t){document.getElementById('inp-erro').style.display='block';return;}
+    var faltaA=!a&&document.getElementById('inp-agrupamento').options.length>1;
+    if(faltaA||!e||!t){document.getElementById('inp-erro').style.display='block';return;}
+    // Turma escrita sempre da mesma forma (8.º A → 8A). O Quiz é do 3.º ciclo e do secundário: 7.º ao 12.º ano.
+    t=t.toUpperCase().replace(/[\s.\u00ba\u00aa\u00b0]/g,'');
+    if(t!=='EE'||(!MODO_COLETIVO&&quem!=='ee')){
+        if(!/^(7|8|9|10|11|12)[A-Z][A-Z0-9-]{0,9}$/.test(t)){
+            var ano=(t.match(/^\d+/)||[''])[0];
+            erro.textContent=t==='EE'?'Se \u00e9s encarregado de educa\u00e7\u00e3o, escolhe essa op\u00e7\u00e3o em cima.'
+                :ano&&!/^(7|8|9|10|11|12)$/.test(ano)?'Este quiz \u00e9 para turmas do 7.\u00ba ao 12.\u00ba ano.'
+                :'Escreve o ano e a letra da turma, por exemplo 8A.'+(MODO_COLETIVO?' Numa sess\u00e3o com pais, escreve EE.':'');
+            erro.style.display='block';return;
+        }
+    }
+    erro.style.display='none';
     alunoAgrupamento=a.toUpperCase();
     alunoEscola=e.toUpperCase();
     alunoTurma=t.toUpperCase();
@@ -681,6 +716,7 @@ function resetQuiz(){
     document.getElementById('inp-agrupamento').value='';
     document.getElementById('inp-escola').value='';
     document.getElementById('inp-turma').value='';
+    if(!MODO_COLETIVO)escolheQuem('');
     var _na=document.getElementById('inp-nalunos'); if(_na) _na.value='';
     alunoEscola='';alunoTurma='';alunoNome='';
 }
