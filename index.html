@@ -116,6 +116,7 @@
                     <button type="button" class="quem-b" role="radio" aria-checked="false" data-q="aluno">&#x1F9D1;&#x200D;&#x1F393; Sou aluno</button>
                     <button type="button" class="quem-b" role="radio" aria-checked="false" data-q="ee">&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F467; Sou encarregado de educa&#231;&#227;o</button>
                 </div>
+                <p id="ee-escola" style="display:none;margin:0;text-align:left;font-size:15px;line-height:1.45"><b>Escolha a escola do seu filho ou da sua filha.</b> Se tiver mais do que um, escolha a escola de onde recebeu o convite para esta sessão.</p>
                 <select id="inp-agrupamento" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;font-size:16px;color:var(--text);font-family:'Space Grotesk',sans-serif;outline:none;width:100%">
                   <option value="">Seleccionar agrupamento...</option>
                   <option value="EB JOÃO VILLARET">EB JOÃO VILLARET</option>
@@ -672,7 +673,7 @@ function escolheQuem(q){
     quem=q;var ee=q==='ee',t=document.getElementById('inp-turma');
     document.querySelectorAll('.quem-b').forEach(function(b){b.setAttribute('aria-checked',b.dataset.q===q)});
     if(ee)t.value='EE';else if(t.value.trim().toUpperCase()==='EE')t.value='';
-    t.style.display=ee?'none':'';
+    t.style.display=ee?'none':'';document.getElementById('ee-escola').style.display=ee?'':'none';
     document.getElementById('inp-erro').style.display='none';
 }
 document.querySelectorAll('.quem-b').forEach(function(b){b.onclick=function(){escolheQuem(b.dataset.q)}});
