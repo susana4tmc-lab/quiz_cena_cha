@@ -208,16 +208,17 @@
             <div id="envio-box" style="margin:18px auto;max-width:520px;text-align:center">
                 <button class="btn" id="btn-enviar" onclick="enviarPendente()" style="display:none;background:linear-gradient(135deg,#2e7d32,#1b5e20)">&#x1F4E4; Enviar dados</button>
                 <p id="envio-msg" style="margin-top:10px;font-size:14px;font-weight:700"></p>
+                <button type="button" id="copia-coletivo" onclick="copiaColetivo()" style="display:none;margin:8px auto 0;padding:14px 26px;border:2px solid #f59e0b;border-radius:14px;background:#2D1F00;color:#ffd48a;font:inherit;font-weight:700;cursor:pointer">⬇ Guardar os dados em Excel</button>
             </div>
             <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-                <button class="btn" onclick="exportarMeuCSV()" style="background:linear-gradient(135deg,var(--cyan),var(--purple))">&#x2B07; Exportar o meu resultado</button>
-                <button class="btn" onclick="resetQuiz()">&#x1F504; Jogar outra vez</button>
+                <button class="btn" id="exp-ind" onclick="exportarMeuCSV()" style="background:linear-gradient(135deg,var(--cyan),var(--purple))">&#x2B07; Exportar o meu resultado</button>
+                <button class="btn" id="btn-outra" onclick="resetQuiz()">&#x1F504; Jogar outra vez</button>
             </div>
             <p class="levar" hidden style="margin:22px 0 0"><a href="/instalar.html" style="color:var(--cyan);font-weight:600">&#x1F4F1; Leva o radar contigo: p&#245;e o quiz no telem&#243;vel</a></p>
         </div>
     </div>
 </div>
-<script src="/escolas.js" data-campos="inp-agrupamento:inp-escola"></script>
+<script src="/escolas.js" data-campos="inp-agrupamento:inp-escola:inp-turma" data-anos="7-12"></script>
 <script>
 // correct: array of indices that are correct answers (can be multiple)
 var Q=[
@@ -367,6 +368,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(MODO_COLETIVO){var av=document.getElementById('aviso-coletivo');if(av)av.style.display='block';var na=document.getElementById('inp-nalunos');if(na)na.style.display='block';}
 });
 
+var ultimoCorpo=null, falhasEnvio=0;
 async function guardarResultado(nome,turma,pontuacao,total,respostas,escola,agrupamento,keepalive){
     // Normalizar
     agrupamento = (agrupamento||'').toUpperCase().trim();
@@ -375,6 +377,7 @@ async function guardarResultado(nome,turma,pontuacao,total,respostas,escola,agru
     nome = (nome||'').toUpperCase().trim();
     var corpo={nome,turma,pontuacao,total,respostas,escola,agrupamento};
     if(MODO_COLETIVO){var na=parseInt((document.getElementById('inp-nalunos')||{}).value,10); if(na>0) corpo.n_alunos=na;}
+    ultimoCorpo=JSON.parse(JSON.stringify(corpo));
     // Modo individual: regista se este telemóvel já fez o quiz antes (1 = na sessão, 2+ = repetição)
     var tentativa=null;
     if(!MODO_COLETIVO){ tentativa=Math.max(EM_CASA?2:1,lerTentativas()+1); corpo.tentativa=tentativa; }
@@ -622,10 +625,14 @@ function guardarTentativas(n){ try{ localStorage.setItem('onreal_quiz_tentativas
 function mostrarEnvio(estado){
     var b=document.getElementById('btn-enviar'), m=document.getElementById('envio-msg');
     if(!b||!m) return;
+    if(MODO_COLETIVO){ // na sala: cópia opcional, e só se passa a outra turma depois de enviar
+        document.getElementById('exp-ind').style.display='none';
+        var o=document.getElementById('btn-outra');o.textContent='Outra turma ou grupo';o.style.display=estado==='ok'?'':'none';}
     if(estado==='espera'){ b.style.display='inline-block'; b.disabled=false; b.innerHTML='&#x1F4E4; Enviar dados'; m.style.color='#e0c46c'; m.textContent='Os dados desta sessão ainda não foram enviados.'; }
     if(estado==='a_enviar'){ b.disabled=true; b.innerHTML='A enviar…'; m.style.color='#cfc6dd'; m.textContent=''; }
     if(estado==='ok'){ b.disabled=true; b.innerHTML='&#x2714;&#xFE0F; Dados enviados'; m.style.color='#7ddc8a'; m.textContent=MODO_COLETIVO?'✓ Dados enviados para o dashboard. Não é preciso enviar de novo.':'✓ Resultados enviados.'; }
-    if(estado==='erro'){ b.style.display='inline-block'; b.disabled=false; b.innerHTML='&#x1F504; Tentar de novo'; m.style.color='#ff8a8a'; m.textContent='Não foi possível enviar — verifique a internet e tente de novo.'; }
+    if(estado==='erro'){ b.style.display='inline-block'; b.disabled=false; b.innerHTML='&#x1F504; Tentar de novo'; m.style.color='#ff8a8a'; m.textContent=''+(!MODO_COLETIVO?'Não foi possível enviar — verifique a internet e tente de novo.':++falhasEnvio<2?'Os dados não foram enviados. Verifique a internet e tente novamente.':'Continua a não ser possível enviar os dados. Guarde-os em Excel, para não os perder.')+''; }
+    document.getElementById('copia-coletivo').style.display=MODO_COLETIVO&&estado!=='ok'&&estado!=='espera'&&falhasEnvio>=2?'block':'none';
 }
 async function enviarPendente(){
     if(enviado||aEnviar||!pendente) return;
@@ -677,7 +684,7 @@ function escolheQuem(q){
     quem=q;var ee=q==='ee',t=document.getElementById('inp-turma');
     document.querySelectorAll('.quem-b').forEach(function(b){b.setAttribute('aria-checked',b.dataset.q===q)});
     if(ee)t.value='EE';else if(t.value.trim().toUpperCase()==='EE')t.value='';
-    t.style.display=ee?'none':'';document.getElementById('ee-escola').style.display=ee&&!MODO_COLETIVO?'':'none';
+    t.style.display=ee?'none':'';if(window.mostraTurmas)mostraTurmas();document.getElementById('ee-escola').style.display=ee&&!MODO_COLETIVO?'':'none';
     if(MODO_COLETIVO){document.getElementById('inp-nalunos').placeholder=ee?'N.\u00ba de encarregados de educa\u00e7\u00e3o':'N.\u00ba de alunos presentes';
         document.getElementById('aviso-coletivo').textContent='\ud83d\udc65 Modo coletivo \u2014 resultado registado como atividade '+(ee?'do grupo de encarregados de educa\u00e7\u00e3o':'da turma');}
     document.getElementById('inp-erro').style.display='none';
@@ -714,7 +721,7 @@ function confirmarIdentidade(){
 }
 
 function resetQuiz(){
-    enviado=false; pendente=null; aEnviar=false;
+    enviado=false; pendente=null; aEnviar=false; falhasEnvio=0;
     var _b=document.getElementById('btn-enviar'); if(_b) _b.style.display='none';
     var _m=document.getElementById('envio-msg'); if(_m) _m.textContent='';
     cur=0;sc=0;hist=[];
@@ -728,8 +735,13 @@ function resetQuiz(){
     alunoEscola='';alunoTurma='';alunoNome='';
 }
 
+function copiaColetivo(){
+    ONREAL_copia('quiz_radar',ultimoCorpo,'Quiz Radar coletivo'); enviado=true; // guardado: já não se perde ao fechar
+    var m=document.getElementById('envio-msg');m.style.color='#7ddc8a';m.textContent='Cópia guardada no computador. Quando houver internet, envie-a no Portal: «A minha equipa», ponto 3. Não é preciso preencher nada de novo.';
+    document.getElementById('btn-enviar').style.display='none';document.getElementById('btn-outra').style.display='';
+}
 function exportarMeuCSV(){
-    var linhas=[['Escola',alunoEscola],['Identificacao',alunoNome],['Turma',alunoTurma],['','']];
+    var linhas=[['Agrupamento',alunoAgrupamento],['Escola',alunoEscola],['Identificacao',alunoNome],['Turma',alunoTurma],['','']];
     linhas.push(['Pergunta','Familia','Correto','Opcoes Selecionadas','Opcoes Corretas','Selecionou Nenhuma']);
     Q.forEach(function(q,i){
         var h=hist[i];
@@ -745,7 +757,7 @@ function exportarMeuCSV(){
     var csv=linhas.map(function(l){return l.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(';');}).join('\n');
     var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download='quiz-radar-'+alunoNome.replace(/ /g,'-')+'.csv';a.click();
+    a.download='quiz-radar-'+(alunoNome+'-'+alunoTurma).replace(/[^\wÀ-ÿ-]+/g,'-')+'.csv';a.click();
 }
 </script>
 
