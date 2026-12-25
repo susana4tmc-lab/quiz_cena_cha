@@ -368,6 +368,8 @@ document.addEventListener('DOMContentLoaded',function(){
     if(MODO_COLETIVO){var av=document.getElementById('aviso-coletivo');if(av)av.style.display='block';var na=document.getElementById('inp-nalunos');if(na)na.style.display='block';}
 });
 
+// «Esta turma já participou no projeto?» (ver escolas.js): só no coletivo, respondido por quem facilita. O quiz individual é treino.
+var anterior=MODO_COLETIVO?ONREAL_anterior({campos:['inp-agrupamento','inp-escola','inp-turma'],depois:document.getElementById('inp-nalunos'),escuro:true}):null, alunoAnterior='';
 var ultimoCorpo=null, falhasEnvio=0;
 async function guardarResultado(nome,turma,pontuacao,total,respostas,escola,agrupamento,keepalive){
     // Normalizar
@@ -376,7 +378,7 @@ async function guardarResultado(nome,turma,pontuacao,total,respostas,escola,agru
     turma = (turma||'').toUpperCase().trim();
     nome = (nome||'').toUpperCase().trim();
     var corpo={nome,turma,pontuacao,total,respostas,escola,agrupamento};
-    if(MODO_COLETIVO){var na=parseInt((document.getElementById('inp-nalunos')||{}).value,10); if(na>0) corpo.n_alunos=na;}
+    if(MODO_COLETIVO){var na=parseInt((document.getElementById('inp-nalunos')||{}).value,10); if(na>0) corpo.n_alunos=na; if(alunoAnterior) corpo.intervencao_anterior=alunoAnterior;}
     ultimoCorpo=JSON.parse(JSON.stringify(corpo));
     // Modo individual: regista se este telemóvel já fez o quiz antes (1 = na sessão, 2+ = repetição)
     var tentativa=null;
@@ -386,6 +388,10 @@ async function guardarResultado(nome,turma,pontuacao,total,respostas,escola,agru
         var r=await fetch(SUPA_URL+'/rest/v1/quiz_radar',{method:'POST', keepalive:!!keepalive, headers:headers, body:JSON.stringify(corpo)});
         // Se a coluna n_alunos ainda não existir, envia sem ela — o resultado nunca se perde
         // Se alguma coluna nova ainda não existir na tabela, envia sem ela — o resultado nunca se perde
+        if(!r.ok && corpo.intervencao_anterior!==undefined){
+            delete corpo.intervencao_anterior;
+            r=await fetch(SUPA_URL+'/rest/v1/quiz_radar',{method:'POST', keepalive:!!keepalive, headers:headers, body:JSON.stringify(corpo)});
+        }
         if(!r.ok && (corpo.n_alunos!==undefined || corpo.tentativa!==undefined)){
             delete corpo.n_alunos; delete corpo.tentativa;
             r=await fetch(SUPA_URL+'/rest/v1/quiz_radar',{method:'POST', keepalive:!!keepalive, headers:headers, body:JSON.stringify(corpo)});
@@ -712,6 +718,7 @@ function confirmarIdentidade(){
         }
     }
     erro.style.display='none';
+    if(anterior){var va=anterior.valor(); if(va===null){anterior.falta();return;} alunoAnterior=va||'';}
     alunoAgrupamento=a.toUpperCase();
     alunoEscola=e.toUpperCase();
     alunoTurma=t.toUpperCase();
@@ -732,6 +739,7 @@ function resetQuiz(){
     document.getElementById('inp-turma').value=quem==='ee'?'EE':'';
     if(!MODO_COLETIVO)escolheQuem('');
     var _na=document.getElementById('inp-nalunos'); if(_na) _na.value='';
+    if(anterior)anterior.limpa(); alunoAnterior='';
     alunoEscola='';alunoTurma='';alunoNome='';
 }
 
