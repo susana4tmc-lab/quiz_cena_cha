@@ -368,7 +368,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(MODO_COLETIVO){var av=document.getElementById('aviso-coletivo');if(av)av.style.display='block';var na=document.getElementById('inp-nalunos');if(na)na.style.display='block';}
 });
 
-// «Esta turma já participou no projeto?» (ver escolas.js): só no coletivo, respondido por quem facilita. O quiz individual é treino.
+// «Existem intervenções anteriores desta turma?» (ver escolas.js): só no coletivo, respondido por quem facilita. O quiz individual é treino.
 var anterior=MODO_COLETIVO?ONREAL_anterior({campos:['inp-agrupamento','inp-escola','inp-turma'],depois:document.getElementById('inp-nalunos'),escuro:true}):null, alunoAnterior='';
 var ultimoCorpo=null, falhasEnvio=0;
 async function guardarResultado(nome,turma,pontuacao,total,respostas,escola,agrupamento,keepalive){
