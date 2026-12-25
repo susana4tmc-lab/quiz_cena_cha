@@ -22,7 +22,7 @@
         /* START */
         .start-screen{background:var(--surface);border-radius:28px;padding:28px 44px;text-align:center;border:1px solid var(--border);overflow:hidden;position:relative}
         .start-screen::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,77,109,.06) 0%,transparent 60%);pointer-events:none}
-        .radar-icon{font-size:80px;display:block;margin-bottom:8px;animation:pulse-icon 2.5s ease-in-out infinite}
+        .radar-icon{width:170px;height:170px;display:block;margin:0 auto 12px}.rd-v{animation:rd-g 3.3s linear infinite;transform-origin:100px 100px}.rd-e{animation:rd-e 3.3s linear infinite;opacity:.15}@keyframes rd-g{to{transform:rotate(360deg)}}@keyframes rd-e{0%{opacity:1}65%,100%{opacity:.12}}@media(prefers-reduced-motion:reduce){.rd-v,.rd-e{animation:none}.rd-e{opacity:.8}}
         @keyframes pulse-icon{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
         .tag{display:inline-block;background:var(--pink-dim);color:var(--pink);font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 16px;border-radius:99px;margin-bottom:12px;border:1px solid rgba(255,77,109,.3)}
         .start-screen h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(20px,5vw,34px);font-weight:700;line-height:1.15;white-space:nowrap;margin-bottom:10px;background:linear-gradient(135deg,#fff 30%,var(--pink) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
@@ -107,7 +107,7 @@
     <!-- IDENTIFICAÇÃO -->
     <div id="identificacao">
         <div class="start-screen">
-            <span class="radar-icon">&#x1F4E1;</span>
+            <svg class="radar-icon" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#ff6b7d" stroke-width="2.2" opacity=".6"><circle cx="100" cy="100" r="32.3"/><circle cx="100" cy="100" r="63.2"/><circle cx="100" cy="100" r="94.0"/></g><g class="rd-v"><path d="M100.0 100.0L100.0 6.0A94 94 0 0 1 174.2 42.0Z" fill="#ff6b7d" opacity=".38"/><path d="M100.0 100.0L174.2 42.0" stroke="#ff9aa6" stroke-width="3.3" stroke-linecap="round"/></g><circle class="rd-e" style="animation-delay:-0.02s" cx="141.1" cy="64.8" r="7.3" fill="#ffd166"/><circle class="rd-e" style="animation-delay:-1.64s" cx="54.5" cy="133.8" r="7.3" fill="#ffd166"/><circle class="rd-e" style="animation-delay:-0.84s" cx="60.3" cy="53.0" r="7.3" fill="#ffd166"/><circle cx="100" cy="100" r="5.9" fill="#fff"/></svg>
             <div class="tag">ON-RE@L &middot; A Cena do Ch&#225;</div>
             <h1>Descodifica a Press&#227;o</h1>
             <p id="intro-id" style="margin-bottom:28px">Antes de come&#231;ar, diz-nos quem &#233;s e de que escola.</p>
@@ -147,7 +147,7 @@
     <!-- START -->
     <div id="start" style="display:none">
         <div class="start-screen">
-            <span class="radar-icon">&#x1F4E1;</span>
+            <svg class="radar-icon" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#ff6b7d" stroke-width="2.2" opacity=".6"><circle cx="100" cy="100" r="32.3"/><circle cx="100" cy="100" r="63.2"/><circle cx="100" cy="100" r="94.0"/></g><g class="rd-v"><path d="M100.0 100.0L100.0 6.0A94 94 0 0 1 174.2 42.0Z" fill="#ff6b7d" opacity=".38"/><path d="M100.0 100.0L174.2 42.0" stroke="#ff9aa6" stroke-width="3.3" stroke-linecap="round"/></g><circle class="rd-e" style="animation-delay:-0.02s" cx="141.1" cy="64.8" r="7.3" fill="#ffd166"/><circle class="rd-e" style="animation-delay:-1.64s" cx="54.5" cy="133.8" r="7.3" fill="#ffd166"/><circle class="rd-e" style="animation-delay:-0.84s" cx="60.3" cy="53.0" r="7.3" fill="#ffd166"/><circle cx="100" cy="100" r="5.9" fill="#fff"/></svg>
             <div class="tag">ON-RE@L &middot; A Cena do Ch&#225;</div>
             <h1>Descodifica a Press&#227;o</h1>
             <p>Consegues identificar o que est&#225; mesmo a acontecer quando algu&#233;m tenta pressionar-te? Algumas falas t&#234;m mais do que uma manobra. Ativa o teu radar.</p>
