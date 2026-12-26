@@ -12,9 +12,9 @@ const BASE = {
   "background_color": "#0F1117",
   "theme_color": "#0F1117",
   "icons": [
-    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icone-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 };
 
