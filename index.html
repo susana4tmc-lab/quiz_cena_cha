@@ -718,6 +718,7 @@ function confirmarIdentidade(){
             erro.style.display='block';return;
         }
     }
+    if(MODO_COLETIVO&&!(parseInt(document.getElementById('inp-nalunos').value,10)>0)){erro.textContent=t==='EE'?'Indique o n.\u00ba de encarregados de educa\u00e7\u00e3o presentes.':'Indique o n.\u00ba de alunos presentes.';erro.style.display='block';document.getElementById('inp-nalunos').focus();return;}
     erro.style.display='none';
     if(anterior){var va=anterior.valor(); if(va===null){anterior.falta();return;} alunoAnterior=va||'';}
     alunoAgrupamento=a.toUpperCase();
